@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <meta name="description" content="" />
+    <meta name="author" content="" />
+    <title>Hội viên - Quản trị phòng gym</title>
+    <link href="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/style.min.css" rel="stylesheet" />
+    <link href="css/styles.css" rel="stylesheet" />
+    <script src="https://use.fontawesome.com/releases/v6.3.0/js/all.js" crossorigin="anonymous"></script>
+</head>
+
+<body class="sb-nav-fixed">
+    <nav class="sb-topnav navbar navbar-expand navbar-dark bg-dark">
+        <a class="navbar-brand ps-3" href="index.html">Quản trị phòng gym</a>
+        <button class="btn btn-link btn-sm order-1 order-lg-0 me-4 me-lg-0" id="sidebarToggle" href="#!"><i
+                class="fas fa-bars"></i></button>
+        <ul class="navbar-nav ms-auto me-3 me-lg-4">
+            <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle" id="navbarDropdown" href="#" role="button" data-bs-toggle="dropdown"
+                    aria-expanded="false"><i class="fas fa-user fa-fw"></i> <span id="userRole"></span></a>
+                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
+                    <li><a class="dropdown-item" href="#" onclick="logout()">Đăng xuất</a></li>
+                </ul>
+            </li>
+        </ul>
+    </nav>
+    <div id="layoutSidenav">
+        <div id="layoutSidenav_nav">
+            <nav class="sb-sidenav accordion sb-sidenav-dark" id="sidenavAccordion">
+                <div class="sb-sidenav-menu">
+                    <div class="nav">
+                        <div class="sb-sidenav-menu-heading">Core</div>
+                        <a class="nav-link" href="index.html">
+                            <div class="sb-nav-link-icon"><i class="fas fa-tachometer-alt"></i></div>
+                            Bảng điều khiển
+                        </a>
+                        <div class="sb-sidenav-menu-heading">Management</div>
+                        <a class="nav-link" href="members.html">
+                            <div class="sb-nav-link-icon"><i class="fas fa-users"></i></div>
+                            Hội viên
+                        </a>
+                        <a class="nav-link" href="staff.html">
+                            <div class="sb-nav-link-icon"><i class="fas fa-user-tie"></i></div>
+                            Nhân viên
+                        </a>
+                        <a class="nav-link" href="memberships.html">
+
+                            Mua gói tập
+                        </a>
+                        <a class="nav-link" href="plans.html">
+                            <div class="sb-nav-link-icon"><i class="fas fa-dumbbell"></i></div>
+                            Gói tập
+                        </a>
+                        <a class="nav-link" href="memberships.html">
+                            <div class="sb-nav-link-icon"><i class="fas fa-id-card"></i></div>
+                            Thẻ hội viên
+                        </a>
+                        <a class="nav-link" href="schedules.html">
+                            <div class="sb-nav-link-icon"><i class="fas fa-calendar-alt"></i></div>
+                            Lịch tập
+                        </a>
+                        <a class="nav-link" href="checkin.html">
+                            <div class="sb-nav-link-icon"><i class="fas fa-qrcode"></i></div>
+                            Quét mã
+                        </a>
+                        <a class="nav-link" href="sessions.html">
+                            <div class="sb-nav-link-icon"><i class="fas fa-clock"></i></div>
+                            Buổi tập
+                        </a>
+                        <a class="nav-link" href="promotions.html">
+                            <div class="sb-nav-link-icon"><i class="fas fa-tag"></i></div>
+                            Khuyến mãi
+                        </a>
+                        <a class="nav-link" href="products.html">
+                            <div class="sb-nav-link-icon"><i class="fas fa-box"></i></div>
+                            Sản phẩm
+                        </a>
+                        <div class="sb-sidenav-menu-heading">Sales</div>
+                        <a class="nav-link active" href="sales.html">
+                            <div class="sb-nav-link-icon"><i class="fas fa-cash-register"></i></div>
+                            Bán hàng
+                        </a>
+                        <a class="nav-link" href="orders.html">
+                            <div class="sb-nav-link-icon"><i class="fas fa-shopping-cart"></i></div>
+                            Đơn hàng
+                        </a>
+                        <div class="sb-sidenav-menu-heading">Reports</div>
+                        <a class="nav-link" href="statistics.html">
+                            <div class="sb-nav-link-icon"><i class="fas fa-chart-bar"></i></div>
+                            Thống kê
+                        </a>
+                    </div>
+
+            </nav>
+        </div>
+        <div id="layoutSidenav_content">
+            <main>
+                <div class="container-fluid px-4">
+                    <h1 class="mt-4">Quản lý hội viên</h1>
+                    <ol class="breadcrumb mb-4">
+                        <li class="breadcrumb-item"><a href="index.html">Bảng điều khiển</a></li>
+                        <li class="breadcrumb-item active">Hội viên</li>
+                    </ol>
+
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0">Danh sách hội viên</h5>
+                                <button class="btn btn-primary" onclick="showAddMemberModal()">
+                                    <i class="fas fa-plus"></i> Thêm hội viên
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-bordered" id="membersTable">
+                                    <thead>
+                                        <tr>
+                                            <th>Mã HV</th>
+                                            <th>Họ và tên </th>
+                                            <th>Email</th>
+                                            <th>Số điện thoại</th>
+                                            <th>Trạng thái</th>
+                                            <th>Thao tác</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="membersTableBody">
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+            <footer class="py-4 bg-light mt-auto">
+                <div class="container-fluid px-4">
+                    <div class="d-flex align-items-center justify-content-between small">
+                        <div class="text-muted">Copyright &copy; Your Website 2023</div>
+                        <div>
+                            <a href="#">Privacy Policy</a>
+                            &middot;
+                            <a href="#">Terms &amp; Conditions</a>
+                        </div>
+                    </div>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Member Modal -->
+    <div class="modal fade" id="memberModal" tabindex="-1" aria-labelledby="memberModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="memberModalLabel">Thêm hội viên mới</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="memberForm">
+                        <input type="hidden" id="memberId">
+                        <div class="mb-3">
+                            <label for="memberName" class="form-label">Họ và tên</label>
+                            <input type="text" class="form-control" id="memberName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="memberEmail" class="form-label">Email</label>
+                            <input type="email" class="form-control" id="memberEmail" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="memberPhone" class="form-label">Số điện thoại</label>
+                            <input type="text" class="form-control" id="memberPhone" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="memberPassword" class="form-label">Mật khẩu (mặc định: 123456)</label>
+                            <input type="password" class="form-control" id="memberPassword"
+                                placeholder="Để trống sẽ dùng mật khẩu mặc định">
+                        </div>
+                        <div class="mb-3">
+                            <label for="memberStatus" class="form-label">Trạng thái</label>
+                            <select class="form-control" id="memberStatus" required>
+                                <option value="active">Hoạt động</option>
+                                <option value="inactive">Không hoạt động</option>
+                            </select>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="button" class="btn btn-primary" onclick="saveMember()">Lưu hội viên</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"
+        crossorigin="anonymous"></script>
+    <script src="js/scripts.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/umd/simple-datatables.min.js"
+        crossorigin="anonymous"></script>
+
+    <script>
+        // API URL constant
+        const API_URL = 'http://localhost:3000/api';
+
+        // Check authentication
+        function checkAuth() {
+            const token = localStorage.getItem('token');
+            const user = JSON.parse(localStorage.getItem('user') || '{}');
+            const role = localStorage.getItem('role');
+
+            if (!token) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            // Fix lỗi: dùng user.full_name hoặc user.name hoặc fallback
+            const displayName = user.full_name || user.name || role || 'Admin';
+            document.getElementById('userRole').textContent = displayName;
+        }
+
+        // Logout function
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            localStorage.removeItem('role');
+            window.location.href = 'login.html';
+        }
+
+        // Load members data
+        async function loadMembers() {
+            const token = localStorage.getItem('token');
+
+            try {
+                const response = await fetch(`${API_URL}/members`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                if (response.status === 401) {
+                    alert('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại để tiếp tục.');
+                    window.location.href = 'login.html';
+                    return;
+                }
+
+                if (!response.ok) {
+                    throw new Error('Failed to load members');
+                }
+
+                const result = await response.json();
+                console.log('API Response:', result);
+
+                // Lấy data từ response format { success: true, data: [...] }
+                const members = result.data || result.members || result;
+
+                if (!Array.isArray(members)) {
+                    throw new Error('Invalid members data format - expected array, got: ' + typeof members);
+                }
+
+                displayMembers(members);
+            } catch (error) {
+                console.error('Lỗi tải danh sách hội viên:', error);
+                alert('Lỗi tải dữ liệu hội viên: ' + error.message);
+            }
+        }
+
+        // Display members in table
+        function displayMembers(members) {
+            console.log('displayMembers called with:', members);
+            const tbody = document.getElementById('membersTableBody');
+            if (!tbody) {
+                console.error('membersTableBody not found!');
+                return;
+            }
+            tbody.innerHTML = '';
+
+            if (!Array.isArray(members) || members.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="text-center">Không có dữ liệu hội viên</td></tr>';
+                return;
+            }
+
+            members.forEach(member => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${member.id}</td>
+                    <td>${member.full_name}</td>
+                    <td>${member.email}</td>
+                    <td>${member.phone || 'N/A'}</td>
+                    <td>
+                        <span class="badge bg-${member.status === 'active' ? 'success' : 'secondary'}">
+                            ${member.status}
+                        </span>
+                    </td>
+                    <td>
+                        <button class="btn btn-sm btn-warning" onclick="editMember(${member.id})">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteMember(${member.id})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Show add member modal
+        function showAddMemberModal() {
+            document.getElementById('memberModalLabel').textContent = 'Add New Member';
+            document.getElementById('memberForm').reset();
+            document.getElementById('memberId').value = '';
+            new bootstrap.Modal(document.getElementById('memberModal')).show();
+        }
+
+        // Edit member
+        async function editMember(id) {
+            const token = localStorage.getItem('token');
+
+            try {
+                const response = await fetch(`${API_URL}/members/${id}`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                if (response.status === 401) {
+                    alert('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại để tiếp tục.');
+                    window.location.href = 'login.html';
+                    return;
+                }
+
+                if (!response.ok) {
+                    throw new Error('Failed to load member details');
+                }
+
+                const member = await response.json();
+
+                document.getElementById('memberModalLabel').textContent = 'Sửa hội viên';
+                document.getElementById('memberId').value = member.id;
+                document.getElementById('memberName').value = member.full_name;
+                document.getElementById('memberEmail').value = member.email;
+                document.getElementById('memberPhone').value = member.phone || '';
+                document.getElementById('memberPassword').value = ''; // Clear password khi edit
+                document.getElementById('memberStatus').value = member.status;
+
+                new bootstrap.Modal(document.getElementById('memberModal')).show();
+            } catch (error) {
+                console.error('Lỗi tải chi tiết hội viên:', error);
+                alert('Lỗi tải chi tiết hội viên');
+            }
+        }
+
+        // Save member (create or update)
+        async function saveMember() {
+            const token = localStorage.getItem('token');
+            const id = document.getElementById('memberId').value;
+            const formData = {
+                full_name: document.getElementById('memberName').value,
+                email: document.getElementById('memberEmail').value,
+                phone: document.getElementById('memberPhone').value,
+                password: document.getElementById('memberPassword').value,
+                status: document.getElementById('memberStatus').value
+            };
+
+            try {
+                const url = id ? `${API_URL}/members/${id}` : `${API_URL}/members`;
+                const method = id ? 'PUT' : 'POST';
+
+                const response = await fetch(url, {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                if (response.status === 401) {
+                    alert('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại để tiếp tục.');
+                    window.location.href = 'login.html';
+                    return;
+                }
+
+                if (!response.ok) {
+                    throw new Error('Failed to save member');
+                }
+
+                bootstrap.Modal.getInstance(document.getElementById('memberModal')).hide();
+                loadMembers();
+                alert('Lưu hội viên thành công!');
+            } catch (error) {
+                console.error('Lỗi lưu hội viên:', error);
+                alert('Lỗi lưu hội viên');
+            }
+        }
+
+        // Delete member
+        async function deleteMember(id) {
+            if (!confirm('Bạn có chắc chắn muốn xóa hội viên này?')) {
+                return;
+            }
+
+            const token = localStorage.getItem('token');
+
+            try {
+                const response = await fetch(`${API_URL}/members/${id}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                if (response.status === 401) {
+                    alert('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại để tiếp tục.');
+                    window.location.href = 'login.html';
+                    return;
+                }
+
+                if (!response.ok) {
+                    throw new Error('Failed to delete member');
+                }
+
+                loadMembers();
+                alert('Xóa hội viên thành công!');
+            } catch (error) {
+                console.error('Lỗi xóa hội viên:', error);
+                alert('Lỗi xóa hội viên');
+            }
+        }
+
+        // Initialize page
+        document.addEventListener('DOMContentLoaded', function () {
+            checkAuth();
+            loadMembers();
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DEBUG: Lịch Tập - Gym Management</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .schedule-card {
+            border-left: 4px solid #007bff;
+            transition: all 0.3s ease;
+        }
+        .schedule-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .schedule-card.status-completed {
+            border-left-color: #28a745;
+        }
+        .schedule-card.status-cancelled {
+            border-left-color: #dc3545;
+        }
+        .schedule-card.status-no_show {
+            border-left-color: #ffc107;
+        }
+        .status-badge {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+        }
+        .debug-info {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 0.375rem;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+    </style>
+</head>
+<body class="bg-light">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="index.html">
+                <i class="fas fa-dumbbell"></i> Gym Management
+            </a>
+            <div class="navbar-nav ms-auto">
+                <span class="navbar-text me-3" id="userInfo"></span>
+                <a class="nav-link" href="#" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Đăng xuất
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <!-- Debug Info Panel -->
+        <div class="debug-info">
+            <h5><i class="fas fa-bug"></i> Debug Information</h5>
+            <div class="row">
+                <div class="col-md-6">
+                    <strong>Token Status:</strong> <span id="tokenStatus" class="badge bg-warning">Checking...</span><br>
+                    <strong>API URL:</strong> <span id="apiUrl"></span><br>
+                    <strong>Current User:</strong> <span id="currentUser"></span>
+                </div>
+                <div class="col-md-6">
+                    <strong>Members Loaded:</strong> <span id="membersCount" class="badge bg-secondary">0</span><br>
+                    <strong>Trainers Loaded:</strong> <span id="trainersCount" class="badge bg-secondary">0</span><br>
+                    <strong>Last Error:</strong> <span id="lastError" class="text-muted">None</span>
+                </div>
+            </div>
+            <div class="mt-2">
+                <button class="btn btn-sm btn-outline-primary" onclick="forceReloadData()">
+                    <i class="fas fa-sync"></i> Force Reload Data
+                </button>
+                <button class="btn btn-sm btn-outline-secondary" onclick="testMembersAPI()">
+                    <i class="fas fa-user"></i> Test Members API
+                </button>
+                <button class="btn btn-sm btn-outline-secondary" onclick="clearToken()">
+                    <i class="fas fa-key"></i> Clear Token
+                </button>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h4 class="mb-0">
+                            <i class="fas fa-calendar-alt"></i> Quản lý lịch tập
+                        </h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-3">
+                                <label class="form-label">Từ ngày</label>
+                                <input type="date" class="form-control" id="dateFrom">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Đến ngày</label>
+                                <input type="date" class="form-control" id="dateTo">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">Trạng thái</label>
+                                <select class="form-select" id="statusFilter">
+                                    <option value="all">Tất cả</option>
+                                    <option value="scheduled">Đã đặt lịch</option>
+                                    <option value="completed">Đã hoàn thành</option>
+                                    <option value="cancelled">Đã hủy</option>
+                                    <option value="no_show">Không đến</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3 d-flex align-items-end">
+                                <button class="btn btn-primary me-2" onclick="loadSchedules()">
+                                    <i class="fas fa-search"></i> Tìm kiếm
+                                </button>
+                                <button class="btn btn-success" onclick="showCreateModal()">
+                                    <i class="fas fa-plus"></i> Thêm mới
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-12">
+                <div id="loading" class="text-center" style="display: none;">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p class="mt-2">Đang tải dữ liệu...</p>
+                </div>
+
+                <div id="alert" class="alert alert-dismissible fade show" style="display: none;" role="alert">
+                    <span id="alertMessage"></span>
+                    <button type="button" class="btn-close" onclick="hideAlert()"></button>
+                </div>
+
+                <div id="schedulesContainer" class="row"></div>
+
+                <div id="emptyState" class="text-center text-muted" style="display: none;">
+                    <i class="fas fa-calendar-times fa-3x mb-3"></i>
+                    <h5>Chưa có lịch tập nào</h5>
+                    <p>Nhấn "Thêm mới" để tạo lịch tập</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal fade" id="scheduleModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalTitle">Tạo lịch tập mới</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="scheduleForm">
+                        <div class="mb-3">
+                            <label class="form-label">Hội viên</label>
+                            <select class="form-select" id="memberId" required>
+                                <option value="">Chọn hội viên</option>
+                            </select>
+                            <small class="form-text text-muted" id="memberDebugInfo">Loading members...</small>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Ngày tập</label>
+                            <input type="date" class="form-control" id="workoutDate" required>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Giờ bắt đầu</label>
+                                <input type="time" class="form-control" id="startTime" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Giờ kết thúc</label>
+                                <input type="time" class="form-control" id="endTime" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Loại tập luyện</label>
+                            <select class="form-select" id="workoutType" required>
+                                <option value="">Chọn loại tập</option>
+                                <option value="Yoga">Yoga</option>
+                                <option value="Cardio">Cardio</option>
+                                <option value="Strength Training">Tập sức mạnh</option>
+                                <option value="HIIT">HIIT</option>
+                                <option value="Pilates">Pilates</option>
+                                <option value="Boxing">Boxing</option>
+                                <option value="Swimming">Bơi lội</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Huấn luyện viên</label>
+                            <select class="form-select" id="trainerId">
+                                <option value="">Chọn huấn luyện viên</option>
+                            </select>
+                            <small class="form-text text-muted" id="trainerDebugInfo">Loading trainers...</small>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Ghi chú</label>
+                            <textarea class="form-control" id="notes" rows="3"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="button" class="btn btn-primary" onclick="saveSchedule()">
+                        <i class="fas fa-save"></i> Lưu lịch tập
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Enhanced Debug Schedule Manager
+        class DebugScheduleManager {
+            constructor() {
+                this.API_URL = 'http://localhost:3000/api';
+                this.token = localStorage.getItem('token');
+                this.currentPage = 1;
+                this.pageSize = 20;
+                this.debugStats = {
+                    membersLoaded: 0,
+                    trainersLoaded: 0,
+                    lastError: null
+                };
+
+                console.log('🔑 Debug Schedule Manager initialized');
+                console.log('🔑 Token:', this.token?.substring(0, 10) + '...');
+                
+                this.updateDebugInfo();
+                
+                if (!this.token) {
+                    console.error('❌ No token found in localStorage');
+                    this.updateDebugInfo();
+                    this.showAlert('Vui lòng đăng nhập để sử dụng chức năng này', 'error');
+                    setTimeout(() => {
+                        window.location.href = 'login.html';
+                    }, 2000);
+                    return;
+                }
+
+                this.init();
+            }
+
+            updateDebugInfo() {
+                document.getElementById('tokenStatus').innerHTML = this.token ? 
+                    '<span class="badge bg-success">Valid</span>' : 
+                    '<span class="badge bg-danger">Missing</span>';
+                
+                document.getElementById('apiUrl').textContent = this.API_URL;
+                document.getElementById('currentUser').textContent = 'Admin User';
+                document.getElementById('membersCount').textContent = this.debugStats.membersLoaded;
+                document.getElementById('trainersCount').textContent = this.debugStats.trainersLoaded;
+                document.getElementById('lastError').textContent = this.debugStats.lastError || 'None';
+            }
+
+            async loadMembers() {
+                try {
+                    console.log('🔍 Loading members with token:', this.token?.substring(0, 10) + '...');
+                    document.getElementById('memberDebugInfo').textContent = 'Loading members...';
+                    
+                    const response = await fetch(`${this.API_URL}/members`, {
+                        headers: {
+                            'Authorization': `Bearer ${this.token}`
+                        }
+                    });
+
+                    console.log('📊 Members response status:', response.status);
+
+                    if (!response.ok) {
+                        if (response.status === 401) {
+                            this.showAlert('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.', 'error');
+                            this.debugStats.lastError = 'Token expired';
+                            this.updateDebugInfo();
+                            setTimeout(() => {
+                                window.location.href = 'login.html';
+                            }, 2000);
+                            return;
+                        }
+                        throw new Error(`HTTP ${response.status}: Không thể tải danh sách hội viên`);
+                    }
+
+                    const result = await response.json();
+                    console.log('👥 Members API response:', result);
+                    
+                    const members = result.data || result;
+                    const memberSelect = document.getElementById('memberId');
+                    
+                    if (memberSelect) {
+                        memberSelect.innerHTML = '<option value="">Chọn hội viên</option>';
+                        
+                        if (Array.isArray(members) && members.length > 0) {
+                            this.debugStats.membersLoaded = members.length;
+                            members.forEach(member => {
+                                const option = document.createElement('option');
+                                option.value = member.id;
+                                option.textContent = `${member.full_name} - ${member.phone}`;
+                                memberSelect.appendChild(option);
+                            });
+                            console.log(`✅ Loaded ${members.length} members`);
+                            document.getElementById('memberDebugInfo').textContent = `Loaded ${members.length} members successfully`;
+                        } else {
+                            console.warn('⚠️ No members data or empty array:', members);
+                            this.debugStats.lastError = 'No members data returned';
+                            memberSelect.innerHTML += '<option value="" disabled>Không có hội viên</option>';
+                            document.getElementById('memberDebugInfo').textContent = 'No members found';
+                        }
+                        
+                        memberSelect.dispatchEvent(new Event('change'));
+                        this.updateDebugInfo();
+                    } else {
+                        console.error('❌ Member select element not found');
+                        this.debugStats.lastError = 'Member select element not found';
+                        document.getElementById('memberDebugInfo').textContent = 'Member select element not found';
+                    }
+                } catch (error) {
+                    console.error('❌ Error loading members:', error);
+                    this.debugStats.lastError = error.message;
+                    this.showAlert('Không thể tải danh sách hội viên: ' + error.message, 'error');
+                    document.getElementById('memberDebugInfo').textContent = 'Error: ' + error.message;
+                    this.updateDebugInfo();
+                }
+            }
+
+            async loadTrainers() {
+                try {
+                    console.log('🔍 Loading trainers with token:', this.token?.substring(0, 10) + '...');
+                    document.getElementById('trainerDebugInfo').textContent = 'Loading trainers...';
+                    
+                    const response = await fetch(`${this.API_URL}/staff`, {
+                        headers: {
+                            'Authorization': `Bearer ${this.token}`
+                        }
+                    });
+
+                    console.log('📊 Trainers response status:', response.status);
+
+                    if (!response.ok) {
+                        if (response.status === 401) {
+                            this.showAlert('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.', 'error');
+                            setTimeout(() => {
+                                window.location.href = 'login.html';
+                            }, 2000);
+                            return;
+                        }
+                        throw new Error('Không thể tải danh sách huấn luyện viên');
+                    }
+
+                    const result = await response.json();
+                    console.log('👨‍🏫 Trainers API response:', result);
+                    
+                    const trainers = result.data || result;
+                    const trainerSelect = document.getElementById('trainerId');
+                    
+                    if (trainerSelect) {
+                        trainerSelect.innerHTML = '<option value="">Chọn huấn luyện viên</option>';
+                        
+                        if (Array.isArray(trainers) && trainers.length > 0) {
+                            this.debugStats.trainersLoaded = trainers.length;
+                            trainers.forEach(trainer => {
+                                const option = document.createElement('option');
+                                option.value = trainer.id;
+                                option.textContent = `${trainer.full_name} - ${trainer.specialty || 'Huấn luyện viên'}`;
+                                trainerSelect.appendChild(option);
+                            });
+                            console.log(`✅ Loaded ${trainers.length} trainers`);
+                            document.getElementById('trainerDebugInfo').textContent = `Loaded ${trainers.length} trainers successfully`;
+                        } else {
+                            console.warn('⚠️ No trainers data or empty array:', trainers);
+                            trainerSelect.innerHTML += '<option value="" disabled>Không có huấn luyện viên</option>';
+                            document.getElementById('trainerDebugInfo').textContent = 'No trainers found';
+                        }
+                        
+                        trainerSelect.dispatchEvent(new Event('change'));
+                        this.updateDebugInfo();
+                    } else {
+                        console.error('❌ Trainer select element not found');
+                        document.getElementById('trainerDebugInfo').textContent = 'Trainer select element not found';
+                    }
+                } catch (error) {
+                    console.error('❌ Error loading trainers:', error);
+                    this.showAlert('Không thể tải danh sách huấn luyện viên: ' + error.message, 'error');
+                    document.getElementById('trainerDebugInfo').textContent = 'Error: ' + error.message;
+                }
+            }
+
+            // Add other methods from the original class...
+            async loadFacilities() {
+                try {
+                    const response = await fetch(`${this.API_URL}/facilities`, {
+                        headers: {
+                            'Authorization': `Bearer ${this.token}`
+                        }
+                    });
+
+                    if (!response.ok) {
+                        throw new Error('Không thể tải danh sách khu vực tập');
+                    }
+
+                    const result = await response.json();
+                    console.log('🏢 Facilities API response:', result);
+                    
+                    const facilities = result.data || result;
+                    const facilitySelect = document.getElementById('facilityId');
+                    
+                    if (facilitySelect) {
+                        facilitySelect.innerHTML = '<option value="">Chọn khu vực tập</option>';
+                        
+                        if (Array.isArray(facilities)) {
+                            facilities.forEach(facility => {
+                                const option = document.createElement('option');
+                                option.value = facility.id;
+                                option.textContent = `${facility.name} - ${facility.location}`;
+                                facilitySelect.appendChild(option);
+                            });
+                        } else {
+                            console.warn('⚠️ Facilities data is not an array:', facilities);
+                        }
+                    }
+                } catch (error) {
+                    console.error('❌ Error loading facilities:', error);
+                    // Không hiển thị lỗi vì có thể API chưa có
+                }
+            }
+
+            showAlert(message, type = 'info') {
+                const alert = document.getElementById('alert');
+                const alertMessage = document.getElementById('alertMessage');
+
+                if (alert && alertMessage) {
+                    alertMessage.textContent = message;
+                    alert.className = `alert alert-${type === 'error' ? 'danger' : type} alert-dismissible fade show`;
+                    alert.style.display = 'block';
+
+                    setTimeout(() => {
+                        this.hideAlert();
+                    }, 5000);
+                }
+            }
+
+            hideAlert() {
+                const alert = document.getElementById('alert');
+                if (alert) {
+                    alert.style.display = 'none';
+                }
+            }
+
+            init() {
+                this.checkAuth();
+                this.setupEventListeners();
+                this.setDefaultDates();
+                this.loadSchedules();
+                this.loadMembers();
+                this.loadTrainers();
+                this.loadFacilities();
+            }
+
+            checkAuth() {
+                if (!this.token) {
+                    this.showAlert('Vui lòng đăng nhập để sử dụng chức năng này', 'error');
+                    setTimeout(() => {
+                        window.location.href = 'login.html';
+                    }, 2000);
+                    return false;
+                }
+                return true;
+            }
+
+            setupEventListeners() {
+                // Search button
+                const searchBtn = document.querySelector('button[onclick="loadSchedules()"]');
+                if (searchBtn) {
+                    searchBtn.addEventListener('click', () => this.loadSchedules());
+                }
+
+                // Status filter
+                const statusFilter = document.getElementById('statusFilter');
+                if (statusFilter) {
+                    statusFilter.addEventListener('change', () => this.loadSchedules());
+                }
+
+                // Date filters
+                const dateFrom = document.getElementById('dateFrom');
+                const dateTo = document.getElementById('dateTo');
+                if (dateFrom && dateTo) {
+                    dateFrom.addEventListener('change', () => this.loadSchedules());
+                    dateTo.addEventListener('change', () => this.loadSchedules());
+                }
+
+                // Modal form submission
+                const saveBtn = document.querySelector('button[onclick="saveSchedule()"]');
+                if (saveBtn) {
+                    saveBtn.addEventListener('click', () => this.saveSchedule());
+                }
+            }
+
+            setDefaultDates() {
+                const today = new Date();
+                const nextWeek = new Date(today.getTime() + 7 * 24 * 60 * 60 * 1000);
+                
+                // Set filter dates
+                const dateFrom = document.getElementById('dateFrom');
+                const dateTo = document.getElementById('dateTo');
+                
+                if (dateFrom) {
+                    dateFrom.value = today.toISOString().split('T')[0];
+                }
+                if (dateTo) {
+                    dateTo.value = nextWeek.toISOString().split('T')[0];
+                }
+
+                // Set modal form date
+                const workoutDate = document.getElementById('workoutDate');
+                if (workoutDate) {
+                    workoutDate.value = today.toISOString().split('T')[0];
+                    workoutDate.min = today.toISOString().split('T')[0];
+                }
+            }
+
+            async loadSchedules() {
+                // Implementation for loading schedules...
+                console.log('Loading schedules...');
+            }
+
+            async saveSchedule() {
+                // Implementation for saving schedule...
+                console.log('Saving schedule...');
+            }
+
+            showLoading(show) {
+                const loading = document.getElementById('loading');
+                if (loading) {
+                    loading.style.display = show ? 'block' : 'none';
+                }
+            }
+        }
+
+        // Global debug functions
+        function forceReloadData() {
+            console.log('🔄 Force reloading data...');
+            debugScheduleManager.loadMembers();
+            debugScheduleManager.loadTrainers();
+            debugScheduleManager.loadFacilities();
+        }
+
+        function testMembersAPI() {
+            console.log('🧪 Testing members API...');
+            const token = localStorage.getItem('token');
+            
+            fetch('http://localhost:3000/api/members', {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            })
+            .then(response => {
+                console.log('Response status:', response.status);
+                return response.json();
+            })
+            .then(data => {
+                console.log('API Response:', data);
+                alert(`API Test Result: ${data.data ? data.data.length : 0} members found`);
+            })
+            .catch(error => {
+                console.error('API Test Error:', error);
+                alert('API Test Failed: ' + error.message);
+            });
+        }
+
+        function clearToken() {
+            if (confirm('Clear token from localStorage?')) {
+                localStorage.removeItem('token');
+                location.reload();
+            }
+        }
+
+        // Initialize the debug schedule manager
+        const debugScheduleManager = new DebugScheduleManager();
+
+        // Global functions for HTML onclick events
+        function loadSchedules() {
+            debugScheduleManager.loadSchedules();
+        }
+
+        function showCreateModal() {
+            debugScheduleManager.showCreateModal();
+        }
+
+        function hideAlert() {
+            debugScheduleManager.hideAlert();
+        }
+
+        function saveSchedule() {
+            debugScheduleManager.saveSchedule();
+        }
+
+        function logout() {
+            localStorage.removeItem('token');
+            window.location.href = 'login.html';
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quick Login - Gym Management</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <h4 class="mb-0">
+                            <i class="fas fa-key"></i> Quick Login - Refresh Token
+                        </h4>
+                    </div>
+                    <div class="card-body">
+                        <div id="alertContainer"></div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" id="email" value="superadmin@example.com">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Password</label>
+                            <input type="password" class="form-control" id="password" value="123456">
+                        </div>
+                        
+                        <button class="btn btn-primary w-100" onclick="quickLogin()">
+                            <i class="fas fa-sign-in-alt"></i> Login & Refresh Token
+                        </button>
+                        
+                        <hr>
+                        
+                        <div class="text-center">
+                            <small class="text-muted">
+                                Current Token Status: <span id="tokenStatus" class="badge bg-secondary">Checking...</span>
+                            </small>
+                        </div>
+                        
+                        <div class="mt-3">
+                            <button class="btn btn-sm btn-outline-danger w-100" onclick="clearToken()">
+                                <i class="fas fa-trash"></i> Clear Current Token
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-3 text-center">
+                    <a href="schedules.html" class="btn btn-outline-primary">
+                        <i class="fas fa-calendar"></i> Go to Schedules
+                    </a>
+                    <a href="schedules-debug.html" class="btn btn-outline-secondary">
+                        <i class="fas fa-bug"></i> Debug Version
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Check current token status
+        function checkTokenStatus() {
+            const token = localStorage.getItem('token');
+            const statusElement = document.getElementById('tokenStatus');
+            
+            if (token) {
+                statusElement.className = 'badge bg-success';
+                statusElement.textContent = 'Present (' + token.substring(0, 10) + '...)';
+            } else {
+                statusElement.className = 'badge bg-danger';
+                statusElement.textContent = 'Missing';
+            }
+        }
+
+        // Quick login function
+        async function quickLogin() {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const alertContainer = document.getElementById('alertContainer');
+            
+            try {
+                alertContainer.innerHTML = '<div class="alert alert-info">Đang đăng nhập...</div>';
+                
+                const response = await fetch('http://localhost:3000/api/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    // Store the token
+                    localStorage.setItem('token', result.token);
+                    
+                    alertContainer.innerHTML = '<div class="alert alert-success">✅ Đăng nhập thành công! Token đã được lưu.</div>';
+                    
+                    // Update token status
+                    checkTokenStatus();
+                    
+                    // Show success message and redirect options
+                    setTimeout(() => {
+                        alertContainer.innerHTML = `
+                            <div class="alert alert-success">
+                                ✅ Token đã được làm mới! 
+                                <hr>
+                                <div class="d-grid gap-2">
+                                    <a href="schedules.html" class="btn btn-primary">
+                                        <i class="fas fa-calendar"></i> Đi đến Lịch Tập
+                                    </a>
+                                    <button class="btn btn-outline-secondary" onclick="location.reload()">
+                                        <i class="fas fa-sync"></i> Tải lại trang này
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                    }, 1000);
+                    
+                } else {
+                    alertContainer.innerHTML = `<div class="alert alert-danger">❌ Lỗi: ${result.message}</div>`;
+                }
+                
+            } catch (error) {
+                alertContainer.innerHTML = `<div class="alert alert-danger">❌ Lỗi kết nối: ${error.message}</div>`;
+            }
+        }
+
+        // Clear token function
+        function clearToken() {
+            if (confirm('Bạn có chắc chắn muốn xóa token hiện tại?')) {
+                localStorage.removeItem('token');
+                checkTokenStatus();
+                document.getElementById('alertContainer').innerHTML = '<div class="alert alert-warning">Token đã được xóa.</div>';
+            }
+        }
+
+        // Check token status on page load
+        checkTokenStatus();
+        
+        // Allow Enter key to submit
+        document.getElementById('password').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                quickLogin();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <meta name="description" content="" />
+    <meta name="author" content="" />
+    <title>QR Check-in - Quản trị phòng gym</title>
+    <link href="https://cdn.jsdelivr.net/npm/simple-datatables@7.1.2/dist/style.min.css" rel="stylesheet" />
+    <link href="css/styles.css" rel="stylesheet" />
+    <script src="https://use.fontawesome.com/releases/v6.3.0/js/all.js" crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+</head>
+
+<body class="sb-nav-fixed">
+    <nav class="sb-topnav navbar navbar-expand navbar-dark bg-dark">
+        <a class="navbar-brand ps-3" href="index.html">Quản trị phòng gym</a>
+        <button class="btn btn-link btn-sm order-1 order-lg-0 me-4 me-lg-0" id="sidebarToggle" href="#!"><i
+                class="fas fa-bars"></i></button>
+        <ul class="navbar-nav ms-auto me-3 me-lg-4">
+            <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle" id="navbarDropdown" href="#" role="button" data-bs-toggle="dropdown"
+                    aria-expanded="false"><i class="fas fa-user fa-fw"></i></a>
+                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
+                    <li><a class="dropdown-item" href="#" onclick="logout()">Đăng xuất</a></li>
+                </ul>
+            </li>
+        </ul>
+    </nav>
+    <div id="layoutSidenav">
+        <div id="layoutSidenav_nav">
+            <nav class="sb-sidenav accordion sb-sidenav-dark" id="sidenavAccordion">
+                <div class="sb-sidenav-menu">
+                    <div class="nav">
+                        <div class="sb-sidenav-menu-heading">Core</div>
+                        <a class="nav-link" href="index.html">
+                            <div class="sb-nav-link-icon"><i class="fas fa-tachometer-alt"></i></div>
+                            Bảng điều khiển
+                        </a>
+                        <div class="sb-sidenav-menu-heading">Management</div>
+                        <a class="nav-link" href="members.html">
+                            <div class="sb-nav-link-icon"><i class="fas fa-users"></i></div>
+                            Hội viên
+                        </a>
+                        <a class="nav-link" href="staff.html">
+                            <div class="sb-nav-link-icon"><i class="fas fa-user-tie"></i></div>
+                            Nhân viên
+                        </a>
+                        <a class="nav-link" href="memberships.html">
+
+                            Mua gói tập
+                        </a>
+                        <a class="nav-link" href="plans.html">
+                            <div class="sb-nav-link-icon"><i class="fas fa-dumbbell"></i></div>
+                            Gói tập
+                        </a>
+                        <a class="nav-link" href="memberships.html">
+                            <div class="sb-nav-link-icon"><i class="fas fa-id-card"></i></div>
+                            Thẻ hội viên
+                        </a>
+                        <a class="nav-link" href="schedules.html">
+                            <div class="sb-nav-link-icon"><i class="fas fa-calendar-alt"></i></div>
+                            Lịch tập
+                        </a>
+                        <a class="nav-link" href="checkin.html">
+                            <div class="sb-nav-link-icon"><i class="fas fa-qrcode"></i></div>
+                            Quét mã
+                        </a>
+                        <a class="nav-link" href="sessions.html">
+                            <div class="sb-nav-link-icon"><i class="fas fa-clock"></i></div>
+                            Buổi tập
+                        </a>
+                        <a class="nav-link" href="promotions.html">
+                            <div class="sb-nav-link-icon"><i class="fas fa-tag"></i></div>
+                            Khuyến mãi
+                        </a>
+                        <a class="nav-link" href="products.html">
+                            <div class="sb-nav-link-icon"><i class="fas fa-box"></i></div>
+                            Sản phẩm
+                        </a>
+                        <div class="sb-sidenav-menu-heading">Sales</div>
+                        <a class="nav-link active" href="sales.html">
+                            <div class="sb-nav-link-icon"><i class="fas fa-cash-register"></i></div>
+                            Bán hàng
+                        </a>
+                        <a class="nav-link" href="orders.html">
+                            <div class="sb-nav-link-icon"><i class="fas fa-shopping-cart"></i></div>
+                            Đơn hàng
+                        </a>
+                        <div class="sb-sidenav-menu-heading">Reports</div>
+                        <a class="nav-link" href="statistics.html">
+                            <div class="sb-nav-link-icon"><i class="fas fa-chart-bar"></i></div>
+                            Thống kê
+                        </a>
+                    </div>
+
+
+                </div>
+
+            </nav>
+        </div>
+        <div id="layoutSidenav_content">
+            <main>
+                <div class="container-fluid px-4">
+                    <h1 class="mt-4">Check-in</h1>
+                    <ol class="breadcrumb mb-4">
+                        <li class="breadcrumb-item"><a href="index.html">Bảng điều khiển</a></li>
+                        <li class="breadcrumb-item active">QR Check-in</li>
+                    </ol>
+
+                    <!-- Alert Container -->
+                    <div id="alertContainer"></div>
+
+                    <!-- Check-in Interface -->
+                    <div class="row">
+                        <div class="col-lg-8">
+                            <div class="card mb-4">
+                                <div class="card-header">
+                                    <i class="fas fa-camera me-1"></i>
+                                    Quét mã QR Check-in/Checkout
+                                </div>
+                                <div class="card-body">
+                                    <div class="mb-3">
+                                        <label class="form-label">Camera quét mã</label>
+                                        <div class="text-center mb-3">
+                                            <video id="video" width="100%" height="300"
+                                                style="border: 2px solid #ddd; border-radius: 8px; display: none;"></video>
+                                            <canvas id="canvas" style="display: none;"></canvas>
+                                            <div id="cameraPlaceholder" class="text-center py-5 border rounded bg-light">
+                                                <i class="fas fa-camera fa-3x text-muted mb-3"></i>
+                                                <p class="text-muted">Camera chưa được bật</p>
+                                            </div>
+                                        </div>
+                                        <div class="d-flex gap-2 mb-3 justify-content-center">
+                                            <button class="btn btn-primary" onclick="startCamera()">
+                                                <i class="fas fa-camera"></i> Bật camera quét QR
+                                            </button>
+                                            <button class="btn btn-secondary" onclick="stopCamera()">
+                                                <i class="fas fa-stop"></i> Tắt camera
+                                            </button>
+                                            <button class="btn btn-warning" onclick="testQRScanning()">
+                                                <i class="fas fa-bug"></i> Test QR
+                                            </button>
+                                            <button class="btn btn-info" onclick="fullSystemTest()">
+                                                <i class="fas fa-cog"></i> Full Test
+                                            </button>
+                                            <button class="btn btn-danger" onclick="debugRealCheckInOut()">
+                                                <i class="fas fa-bug"></i> Debug Logic
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Hoặc nhập mã QR thủ công</label>
+                                        <div class="input-group">
+                                            <input type="text" id="qrInput" class="form-control"
+                                                placeholder="Nhập mã QR check-in hoặc check-out">
+                                            <button class="btn btn-success" onclick="scanQR()">
+                                                <i class="fas fa-check"></i> Xác nhận
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div id="scanResult" class="mt-3"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-4">
+                            <!-- Today's Stats -->
+                            <div class="card mb-4">
+                                <div class="card-header">
+                                    <i class="fas fa-chart-bar me-1"></i>
+                                    Thống kê hôm nay
+                                </div>
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-12 mb-3">
+                                            <div class="d-flex align-items-center">
+                                                <div class="flex-shrink-0">
+                                                    <i class="fas fa-users text-primary fa-2x"></i>
+                                                </div>
+                                                <div class="flex-grow-1 ms-3">
+                                                    <div class="small text-muted">Tổng check-in</div>
+                                                    <div class="h4 mb-0" id="totalCheckins">0</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-12 mb-3">
+                                            <div class="d-flex align-items-center">
+                                                <div class="flex-shrink-0">
+                                                    <i class="fas fa-user-check text-success fa-2x"></i>
+                                                </div>
+                                                <div class="flex-grow-1 ms-3">
+                                                    <div class="small text-muted">Hội viên</div>
+                                                    <div class="h4 mb-0" id="uniqueMembers">0</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-12">
+                                            <div class="d-flex align-items-center">
+                                                <div class="flex-shrink-0">
+                                                    <i class="fas fa-sign-out-alt text-info fa-2x"></i>
+                                                </div>
+                                                <div class="flex-grow-1 ms-3">
+                                                    <div class="small text-muted">Đã checkout</div>
+                                                    <div class="h4 mb-0" id="totalCheckouts">0</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Quick Actions -->
+                            <div class="card mb-4">
+                                <div class="card-header">
+                                    <i class="fas fa-bolt me-1"></i>
+                                    Thao tác nhanh
+                                </div>
+                                <div class="card-body">
+                                    <button class="btn btn-outline-primary w-100 mb-2" onclick="loadTodayStats()">
+                                        <i class="fas fa-sync-alt"></i> Làm mới thống kê
+                                    </button>
+                                    <button class="btn btn-outline-success w-100 mb-2" onclick="loadRecentCheckins()">
+                                        <i class="fas fa-list"></i> Làm mới danh sách
+                                    </button>
+                                    <button class="btn btn-outline-info w-100" onclick="document.getElementById('qrInput').focus()">
+                                        <i class="fas fa-keyboard"></i> Nhập mã thủ công
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Check-ins -->
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <i class="fas fa-history me-1"></i>
+                            Check-in gần đây
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-bordered" id="checkinsTable">
+                                    <thead>
+                                        <tr>
+                                            <th>Thời gian</th>
+                                            <th>Hội viên</th>
+                                            <th>Email</th>
+                                            <th>Trạng thái</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="checkinsTableBody">
+                                        <tr>
+                                            <td colspan="4" class="text-center">Đang tải...</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+            <footer class="py-4 bg-light mt-auto">
+                <div class="container-fluid px-4">
+                    <div class="d-flex align-items-center justify-content-between small">
+                        <div class="text-muted">Copyright &copy; Gym Management System 2024</div>
+                    </div>
+                </div>
+            </footer>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"
+        crossorigin="anonymous"></script>
+    <script src="js/scripts.js"></script>
+    <script src="js/qr-test.js"></script>
+    <script src="js/debug-test.js"></script>
+    <script>
+        const API_URL = 'http://localhost:3000/api';
+        const token = localStorage.getItem('token');
+        let stream = null;
+        let lastProcessedQR = ''; // 🔥 Lưu QR code đã xử lý để tránh lặp lại
+
+        // Check authentication
+        function checkAuth() {
+            if (!token) {
+                window.location.href = 'login.html';
+                return false;
+            }
+
+            // Cập nhật role nếu element tồn tại
+            const role = localStorage.getItem('role');
+            const userRoleElement = document.getElementById('userRole');
+            if (userRoleElement) {
+                userRoleElement.textContent = role || 'Unknown';
+            }
+
+            return true;
+        }
+
+        // Load hội viên có membership hợp lệ (để hiển thị thông tin sau khi quét)
+        async function loadMembers() {
+            // Không cần load danh sách nữa vì chỉ quét QR
+            return;
+        }
+
+
+
+        // Camera functions
+        async function startCamera() {
+            try {
+                // Check if we're on HTTPS or localhost
+                if (window.location.protocol !== 'https:' && window.location.hostname !== 'localhost') {
+                    showAlert('warning', 'Camera chỉ hoạt động trên HTTPS hoặc localhost. Vui lòng nhập mã QR thủ công.');
+                    return;
+                }
+
+                // Check if camera is supported
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                    showAlert('warning', 'Trình duyệt không hỗ trợ camera. Vui lòng nhập mã QR thủ công.');
+                    return;
+                }
+
+                const video = document.getElementById('video');
+                const canvas = document.getElementById('canvas');
+                const cameraPlaceholder = document.getElementById('cameraPlaceholder');
+                const context = canvas.getContext('2d');
+
+                // Request camera access
+                stream = await navigator.mediaDevices.getUserMedia({
+                    video: {
+                        facingMode: 'environment',
+                        width: { ideal: 1280 },
+                        height: { ideal: 720 }
+                    }
+                });
+
+                video.srcObject = stream;
+                video.style.display = 'block';
+                cameraPlaceholder.style.display = 'none';
+                video.play();
+
+                showAlert('info', 'Camera đã bật. Đang quét mã QR... Hướng camera vào mã QR của hội viên.');
+                
+                // 🔥 DEBUG: Log khi camera bắt đầu quét
+                console.log('📷 Camera started, beginning QR scan loop...');
+                
+                // Start scanning
+                scanFrame();
+
+            } catch (err) {
+                console.error('Camera error:', err);
+                let errorMessage = 'Không thể truy cập camera: ';
+                
+                if (err.name === 'NotAllowedError') {
+                    errorMessage += 'Vui lòng cấp quyền truy cập camera trong phần cài đặt trình duyệt.';
+                } else if (err.name === 'NotFoundError') {
+                    errorMessage += 'Không tìm thấy camera. Vui lòng kiểm tra thiết bị.';
+                } else if (err.name === 'NotReadableError') {
+                    errorMessage += 'Camera đang được sử dụng bởi ứng dụng khác.';
+                } else {
+                    errorMessage += err.message;
+                }
+                
+                showAlert('danger', errorMessage);
+            }
+        }
+
+        function stopCamera() {
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+                stream = null;
+            }
+            const video = document.getElementById('video');
+            const cameraPlaceholder = document.getElementById('cameraPlaceholder');
+            video.style.display = 'none';
+            cameraPlaceholder.style.display = 'block';
+            showAlert('info', 'Camera đã tắt.');
+        }
+
+        function scanFrame() {
+            if (!stream) return;
+
+            const video = document.getElementById('video');
+            const canvas = document.getElementById('canvas');
+            const context = canvas.getContext('2d');
+
+            if (video.readyState === video.HAVE_ENOUGH_DATA) {
+                canvas.width = video.videoWidth;
+                canvas.height = video.videoHeight;
+                context.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+                // Try to read QR code from canvas
+                try {
+                    const imageData = context.getImageData(0, 0, canvas.width, canvas.height);
+                    
+                    // 🔥 DEBUG: Log thông tin để debug
+                    console.log('🔍 Camera frame captured:', canvas.width, 'x', canvas.height);
+                    
+                    // Check if jsQR is available
+                    if (typeof jsQR === 'function') {
+                        const code = jsQR(imageData.data, imageData.width, imageData.height);
+                        
+                        // 🔥 DEBUG: Log kết quả quét QR
+                        if (code) {
+                            console.log('✅ QR Code detected:', code.data);
+                            const qrData = code.data;
+                            
+                            // 🔥 KIỂM TRA: Chỉ xử lý nếu QR code mới khác với QR đã xử lý trước đó
+                            if (qrData && qrData !== lastProcessedQR) {
+                                console.log('🔄 Processing new QR:', qrData);
+                                document.getElementById('qrInput').value = qrData;
+                                lastProcessedQR = qrData; // Lưu lại QR đã xử lý
+                                showAlert('success', 'Đã quét được mã QR!');
+                                
+                                // 🔥 KHÔNG tắt camera, chỉ xử lý QR và tiếp tục quét
+                                scanQR();
+                            } else if (qrData === lastProcessedQR) {
+                                console.log('⏸️ Same QR code, skipping...');
+                            }
+                        } else {
+                            // 🔥 DEBUG: Không tìm thấy QR
+                            console.log('❌ No QR code found in this frame');
+                        }
+                    } else {
+                        console.warn('jsQR library not loaded');
+                    }
+                } catch (err) {
+                    console.error('QR scanning error:', err);
+                }
+            }
+
+            // Continue scanning
+            requestAnimationFrame(scanFrame);
+        }
+
+        // Quét QR Code - Xử lý cả check-in và checkout
+        async function scanQR() {
+            const qrCode = document.getElementById('qrInput').value.trim();
+            if (!qrCode) {
+                showAlert('warning', 'Vui lòng nhập mã QR');
+                return;
+            }
+
+            try {
+                const res = await fetch(`${API_URL}/check-ins/scan`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ qr_code: qrCode })
+                });
+
+                if (res.status === 401) {
+                    alert('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại để tiếp tục.');
+                    window.location.href = 'login.html';
+                    return;
+                }
+
+                const data = await res.json();
+                const resultDiv = document.getElementById('scanResult');
+
+                if (!res.ok) {
+                    resultDiv.innerHTML = `<div class="alert alert-danger">❌ Lỗi: ${data.message}</div>`;
+                    document.getElementById('qrInput').value = '';
+                    return;
+                }
+
+                // Xác định loại thao tác (check-in hay checkout)
+                const isCheckin = data.message && data.message.toLowerCase().includes('check-in');
+                const isCheckout = data.message && data.message.toLowerCase().includes('checkout');
+                
+                // Format thông báo dựa trên loại gói và thao tác
+                let packageInfo = '';
+                let actionType = '';
+                
+                if (data.remaining_sessions !== null && data.remaining_sessions !== undefined) {
+                    // Gói buổi
+                    if (isCheckout) {
+                        // Sau checkout, hiển thị số buổi còn lại
+                        packageInfo = `<div class="alert alert-info mt-2">
+                            <strong>Gói buổi:</strong> Còn lại <span class="badge bg-primary">${data.remaining_sessions}</span> buổi
+                            <br><small class="text-muted">Đã checkout thành công!</small>
+                        </div>`;
+                        actionType = 'CHECKOUT';
+                    } else {
+                        // Check-in cho gói buổi
+                        packageInfo = `<div class="alert alert-warning mt-2">
+                            <strong>Gói buổi:</strong> Còn lại <span class="badge bg-primary">${data.remaining_sessions}</span> buổi
+                            <br><small class="text-muted">Nhớ checkout khi ra về!</small>
+                        </div>`;
+                        actionType = 'CHECKIN';
+                    }
+                } else {
+                    // Gói tháng - ưu tiên dùng end_date từ response, sau đó mới dùng từ member
+                    const endDate = data.end_date || data.member.end_date;
+                    const formattedEndDate = endDate ? new Date(endDate).toLocaleDateString('vi-VN') : 'Không xác định';
+                    packageInfo = `<div class="alert alert-success mt-2">
+                        <strong>Gói tháng:</strong> Hết hạn ${formattedEndDate}
+                        <br><small class="text-muted">${isCheckout ? 'Đã checkout thành công!' : 'Check-in thành công!'}</small>
+                    </div>`;
+                    actionType = isCheckout ? 'CHECKOUT' : 'CHECKIN';
+                }
+
+                // Icon và màu sắc theo loại thao tác
+                const icon = isCheckout ? '🔓' : '🔒';
+                const alertClass = isCheckout ? 'alert-info' : 'alert-success';
+                const actionText = isCheckout ? 'CHECK-OUT' : 'CHECK-IN';
+
+                resultDiv.innerHTML = `
+                    <div class="alert ${alertClass}">
+                        ${icon} <strong>[${actionText}] ${data.message}</strong><br>
+                        Hội viên: <strong>${data.member.full_name}</strong><br>
+                        Gói tập: ${data.member.plan}<br>
+                        Thời gian: ${data.check_in_time || data.check_out_time || new Date().toLocaleTimeString('vi-VN')}
+                        ${packageInfo}
+                        <hr>
+                        <small class="text-muted">💡 Lần quét tiếp theo sẽ là: <strong>${isCheckout ? 'CHECK-IN' : 'CHECK-OUT'}</strong></small>
+                    </div>
+                `;
+
+                // Phát âm thanh thông báo (nếu có)
+                try {
+                    const audio = new Audio(isCheckout ? 'data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBSuBzvLZiTYIG2m98OScTgwOUarm7blmFgU7k9n1unEiBC13yO/eizEIHWq+8+OWT' : 'data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBjiR1/LMeSwFJHfH8N2QQAoUXrTp66hVFApGn+DyvmwhBSuBzvLZiTYIG2m98OScTgwOUarm7blmFgU7k9n1unEiBC13yO/eizEIHWq+8+OWT');
+                    audio.volume = 0.3;
+                    audio.play().catch(() => {});
+                } catch (e) {}
+
+                document.getElementById('qrInput').value = '';
+                
+                // 🔥 RESET lại QR đã xử lý để có thể quét lại sau này
+                setTimeout(() => {
+                    lastProcessedQR = '';
+                }, 2000); // Reset sau 2 giây để có thể quét lại nhanh hơn
+
+                // Reload stats và danh sách
+                loadTodayStats();
+                loadRecentCheckins();
+
+                // Tự động clear thông báo sau 10 giây
+                setTimeout(() => {
+                    resultDiv.innerHTML = '';
+                }, 10000);
+
+            } catch (err) {
+                console.error('Scan QR error:', err);
+                showAlert('danger', 'Lỗi quét mã QR: ' + err.message);
+            }
+        }
+
+        // Load thống kê hôm nay
+        async function loadTodayStats() {
+            try {
+                const res = await fetch(`${API_URL}/check-ins/today-stats`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (res.status === 401) {
+                    alert('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại để tiếp tục.');
+                    window.location.href = 'login.html';
+                    return;
+                }
+
+                const stats = await res.json();
+
+                document.getElementById('totalCheckins').textContent = stats.total_checkins || 0;
+                document.getElementById('uniqueMembers').textContent = stats.unique_members || 0;
+                document.getElementById('totalCheckouts').textContent = stats.total_checkouts || 0;
+            } catch (err) {
+                console.error('Load stats error:', err);
+            }
+        }
+
+        // Load check-in gần đây
+        async function loadRecentCheckins() {
+            try {
+                const today = new Date().toISOString().split('T')[0];
+                const res = await fetch(`${API_URL}/check-ins/by-date/${today}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (res.status === 401) {
+                    alert('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại để tiếp tục.');
+                    window.location.href = 'login.html';
+                    return;
+                }
+
+                const checkins = await res.json();
+
+                const tbody = document.getElementById('checkinsTableBody');
+
+                if (!Array.isArray(checkins) || checkins.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="4" class="text-center">Chưa có check-in nào hôm nay</td></tr>';
+                    return;
+                }
+
+                tbody.innerHTML = checkins.map(checkin => `
+                    <tr>
+                        <td>${checkin.check_in_time}</td>
+                        <td>${checkin.full_name}</td>
+                        <td>${checkin.email}</td>
+                        <td>
+                            ${checkin.check_out_time ? 
+                                `<span class="badge bg-primary">
+                                    <i class="fas fa-sign-out-alt"></i> Đã checkout
+                                    <br><small>${checkin.check_out_time}</small>
+                                </span>` :
+                                `<span class="badge bg-success">
+                                    <i class="fas fa-check"></i> Đã check-in
+                                </span>
+                                <small class="text-muted ms-2">Chưa checkout</small>`
+                            }
+                        </td>
+                    </tr>
+                `).join('');
+
+            } catch (err) {
+                console.error('Load checkins error:', err);
+                document.getElementById('checkinsTableBody').innerHTML = '<tr><td colspan="4" class="text-center text-danger">Lỗi tải dữ liệu: ' + err.message + '</td></tr>';
+            }
+        }
+
+        // Hiển thị thông báo
+        function showAlert(type, message) {
+            const container = document.getElementById('alertContainer');
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+            alertDiv.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            container.innerHTML = '';
+            container.appendChild(alertDiv);
+
+            // Tự động ẩn sau 5 giây
+            setTimeout(() => {
+                if (alertDiv.parentNode) {
+                    alertDiv.remove();
+                }
+            }, 5000);
+        }
+
+        // Logout
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('role');
+            localStorage.removeItem('user');
+            window.location.href = 'login.html';
+        }
+
+        // Enter key để quét QR
+        document.getElementById('qrInput').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                scanQR();
+            }
+        });
+
+        // 🔥 Test QR scanning để debug
+        function testQRScanning() {
+            console.log('🧪 Testing QR scanning...');
+            
+            // Test với một QR code mẫu
+            const testQR = 'MEMBER_4_' + Date.now();
+            console.log('📱 Test QR code:', testQR);
+            
+            // Đưa vào input field
+            document.getElementById('qrInput').value = testQR;
+            
+            // Thử quét thủ công
+            scanQR();
+            
+            // Kiểm tra camera có đang chạy không
+            if (stream) {
+                console.log('✅ Camera stream is active');
+            } else {
+                console.log('❌ Camera stream is not active');
+            }
+            
+            // Kiểm tra jsQR có load không
+            if (typeof jsQR === 'function') {
+                console.log('✅ jsQR library is loaded');
+            } else {
+                console.log('❌ jsQR library is NOT loaded');
+            }
+        }
+
+        // Khởi tạo
+        document.addEventListener('DOMContentLoaded', function () {
+            if (checkAuth()) {
+                loadMembers();
+                loadTodayStats();
+                loadRecentCheckins();
+            }
+        });
+    </script>
+</body>
+
+</html>
